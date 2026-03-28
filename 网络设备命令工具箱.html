@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网络设备命令工具箱 - 专业版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .vendor-tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .vendor-tab {
+            padding: 12px 25px;
+            font-size: 1em;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .vendor-tab:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .vendor-tab.active {
+            background: #4CAF50;
+            border-color: #4CAF50;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .vendor-tab.huawei { background: #cf0a2c; border-color: #cf0a2c; }
+        .vendor-tab.h3c { background: #009688; border-color: #009688; }
+        .vendor-tab.ruijie { background: #0066cc; border-color: #0066cc; }
+
+        .search-box {
+            margin-bottom: 25px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-box input {
+            flex: 1;
+            min-width: 300px;
+            padding: 15px 25px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 50px;
+            background: rgba(255,255,255,0.95);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            font-size: 0.95em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .filter-btn.active {
+            background: #2196F3;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.4);
+        }
+
+        .category {
+            background: rgba(255,255,255,0.95);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        .category-header {
+            padding: 18px 25px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .category-header:hover {
+            background: rgba(0,0,0,0.05);
+        }
+
+        .category-header h2 {
+            font-size: 1.4em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .category-icon {
+            font-size: 1.6em;
+        }
+
+        .toggle-icon {
+            font-size: 1.3em;
+            transition: transform 0.3s;
+        }
+
+        .category.open .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .category-content {
+            padding: 0 25px;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .category.open .category-content {
+            padding: 20px 25px 25px;
+            max-height: 10000px;
+        }
+
+        .command-group {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 15px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .command-group h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.15em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .command-item {
+            background: #fff;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+
+        .command-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .command-title {
+            font-weight: 600;
+            color: #2196F3;
+            margin-bottom: 8px;
+            font-size: 1em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .level-tag {
+            font-size: 0.75em;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .level-tag.hcia { background: #e8f5e9; color: #388e3c; }
+        .level-tag.hcip { background: #fff3e0; color: #f57c00; }
+        .level-tag.hcie { background: #ffebee; color: #d32f2f; }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 12px 15px;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .code-block:hover {
+            background: #1e1e1e;
+        }
+
+        .code-block .vendor {
+            color: #4CAF50;
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .code-block .cmd {
+            color: #f8f8f2;
+        }
+
+        .copy-hint {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            background: rgba(255,255,255,0.2);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .code-block:hover .copy-hint {
+            opacity: 1;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #4CAF50;
+            color: #fff;
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 0 4px 20px rgba(76, 175, 80, 0.4);
+            font-size: 1.1em;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .quick-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+        }
+
+        .quick-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .quick-card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .quick-card-item {
+            background: rgba(255,255,255,0.15);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .quick-card-item strong {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+
+        .quick-card-item span {
+            font-family: 'Consolas', monospace;
+            font-size: 1em;
+        }
+
+        .vendor-legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        footer {
+            text-align: center;
+            color: rgba(255,255,255,0.7);
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .search-box input {
+                min-width: 100%;
+            }
+
+            .filter-buttons {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🖥️ 网络设备命令工具箱</h1>
+            <p>华为 | 华三 | 锐捷 - HCIA/HCIP/HCIE 级命令速查</p>
+        </header>
+
+        <div class="vendor-legend">
+            <div class="legend-item"><span class="legend-dot" style="background:#cf0a2c"></span>华为</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#009688"></span>华三</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#0066cc"></span>锐捷</div>
+        </div>
+
+        <div class="vendor-tabs">
+            <button class="vendor-tab active" data-vendor="all">全部厂商</button>
+            <button class="vendor-tab huawei" data-vendor="huawei">华为</button>
+            <button class="vendor-tab h3c" data-vendor="h3c">华三</button>
+            <button class="vendor-tab ruijie" data-vendor="ruijie">锐捷</button>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 搜索命令...（如：OSPF、BGP、VLAN、MSTP）">
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">全部</button>
+                <button class="filter-btn" data-filter="basic">基础</button>
+                <button class="filter-btn" data-filter="interface">接口</button>
+                <button class="filter-btn" data-filter="vlan">VLAN</button>
+                <button class="filter-btn" data-filter="stp">STP</button>
+                <button class="filter-btn" data-filter="ospf">OSPF</button>
+                <button class="filter-btn" data-filter="bgp">BGP</button>
+                <button class="filter-btn" data-filter="security">安全</button>
+                <button class="filter-btn" data-filter="remote">远程</button>
+                <button class="filter-btn" data-filter="inspect">巡检</button>
+                <button class="filter-btn" data-filter="traffic">流量</button>
+                <button class="filter-btn" data-filter="troubleshoot">排障</button>
+            </div>
+        </div>
+
+        <div class="quick-card">
+            <h3>⚡ 认证级别说明</h3>
+            <div class="quick-card-grid">
+                <div class="quick-card-item">
+                    <strong style="color:#388e3c">HCIA 初级</strong>
+                    <span>基础配置命令</span>
+                </div>
+                <div class="quick-card-item">
+                    <strong style="color:#f57c00">HCIP 中级</strong>
+                    <span>路由协议、高级特性</span>
+                </div>
+                <div class="quick-card-item">
+                    <strong style="color:#d32f2f">HCIE 专家</strong>
+                    <span>复杂场景、故障排查</span>
+                </div>
+                <div class="quick-card-item">
+                    <strong>厂商对照</strong>
+                    <span>display/show</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="contentArea"></div>
+
+        <footer>
+            <p>💡 点击任意命令即可复制 | 最后更新：2026-03-24</p>
+        </footer>
+    </div>
+
+    <div class="toast" id="toast">✅ 已复制到剪贴板</div>
+
+    <script>
+        const toolboxData = [
+            {
+                id: 'basic',
+                category: '📌 基础命令 (HCIA)',
+                icon: '📌',
+                filter: 'basic',
+                groups: [
+                    {
+                        title: '进入配置模式',
+                        commands: [
+                            { title: '进入系统视图', vendor: '华为', code: '<Huawei> enable\n<Huawei> system-view', level: 'hcia', vendors: ['huawei'] },
+                            { title: '进入系统视图', vendor: '华三', code: '<H3C> enable\n<H3C> system-view', level: 'hcia', vendors: ['h3c'] },
+                            { title: '进入配置模式', vendor: '锐捷', code: 'Ruijie> enable\nRuijie# configure terminal', level: 'hcia', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: '设备信息查看',
+                        commands: [
+                            { title: '查看版本信息', vendor: '华为', code: 'display version', level: 'hcia', vendors: ['huawei'] },
+                            { title: '查看设备信息', vendor: '华为', code: 'display device', level: 'hcia', vendors: ['huawei'] },
+                            { title: '查看版本信息', vendor: '华三', code: 'display version', level: 'hcia', vendors: ['h3c'] },
+                            { title: '查看设备信息', vendor: '华三', code: 'display device', level: 'hcia', vendors: ['h3c'] },
+                            { title: '查看版本', vendor: '锐捷', code: 'show version', level: 'hcia', vendors: ['ruijie'] },
+                            { title: '查看设备', vendor: '锐捷', code: 'show device', level: 'hcia', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: '保存与重启',
+                        commands: [
+                            { title: '保存配置', vendor: '华为', code: 'save', level: 'hcia', vendors: ['huawei'] },
+                            { title: '保存配置', vendor: '华三', code: 'save', level: 'hcia', vendors: ['h3c'] },
+                            { title: '保存配置', vendor: '锐捷', code: 'write', level: 'hcia', vendors: ['ruijie'] },
+                            { title: '重启设备', vendor: '华为/华三', code: 'reboot', level: 'hcia', vendors: ['huawei', 'h3c'] },
+                            { title: '重启设备', vendor: '锐捷', code: 'reboot', level: 'hcia', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: '设备命名与时间',
+                        commands: [
+                            { title: '修改设备名', vendor: '华为', code: 'sysname SW-Core-01', level: 'hcia', vendors: ['huawei'] },
+                            { title: '修改设备名', vendor: '华三', code: 'sysname SW-Core-01', level: 'hcia', vendors: ['h3c'] },
+                            { title: '修改设备名', vendor: '锐捷', code: 'hostname SW-Core-01', level: 'hcia', vendors: ['ruijie'] },
+                            { title: '设置时区', vendor: '华为', code: 'clock timezone Beijing add 08:00:00', level: 'hcia', vendors: ['huawei'] },
+                            { title: '设置时区', vendor: '华三', code: 'clock timezone Beijing add 08:00:00', level: 'hcia', vendors: ['h3c'] },
+                            { title: '设置时间', vendor: '华为', code: 'clock datetime 10:30:00 2026-03-24', level: 'hcia', vendors: ['huawei'] }
+                        ]
+                    },
+                    {
+                        title: '查看配置',
+                        commands: [
+                            { title: '查看当前配置', vendor: '华为', code: 'display current-configuration', level: 'hcia', vendors: ['huawei'] },
+                            { title: '查看保存配置', vendor: '华为', code: 'display saved-configuration', level: 'hcia', vendors: ['huawei'] },
+                            { title: '查看当前配置', vendor: '华三', code: 'display current-configuration', level: 'hcia', vendors: ['h3c'] },
+                            { title: '查看运行配置', vendor: '锐捷', code: 'show running-config', level: 'hcia', vendors: ['ruijie'] },
+                            { title: '查看启动配置', vendor: '锐捷', code: 'show startup-config', level: 'hcia', vendors: ['ruijie'] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'interface',
+                category: '🔌 接口配置 (HCIA/HCIP)',
+                icon: '🔌',
+                filter: 'interface',
+                groups: [
+                    {
+                        title: '接口基础配置',
+                        commands: [
+                            { title: '配置接口 IP', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\nip address 192.168.1.1 255.255.255.0\nundo shutdown', level: 'hcia', vendors: ['huawei'] },
+                            { title: '配置接口 IP', vendor: '华三', code: 'interface GigabitEthernet 1/0/1\nip address 192.168.1.1 255.255.255.0\nundo shutdown', level: 'hcia', vendors: ['h3c'] },
+                            { title: '配置接口 IP', vendor: '锐捷', code: 'interface GigabitEthernet 0/1\nip address 192.168.1.1 255.255.255.0\nno shutdown', level: 'hcia', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: '接口查看命令',
+                        commands: [
+                            { title: '查看接口摘要', vendor: '华为', code: 'display interface brief', level: 'hcia', vendors: ['huawei'] },
+                            { title: '查看接口详情', vendor: '华为', code: 'display interface GigabitEthernet 0/0/1', level: 'hcia', vendors: ['huawei'] },
+                            { title: '查看接口摘要', vendor: '华三', code: 'display interface brief', level: 'hcia', vendors: ['h3c'] },
+                            { title: '查看接口摘要', vendor: '锐捷', code: 'show ip interface brief', level: 'hcia', vendors: ['ruijie'] },
+                            { title: '查看接口详情', vendor: '锐捷', code: 'show interfaces GigabitEthernet 0/1', level: 'hcia', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: '接口开关',
+                        commands: [
+                            { title: '关闭接口', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\nshutdown', level: 'hcia', vendors: ['huawei'] },
+                            { title: '开启接口', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\nundo shutdown', level: 'hcia', vendors: ['huawei'] },
+                            { title: '关闭接口', vendor: '华三', code: 'interface GigabitEthernet 1/0/1\nshutdown', level: 'hcia', vendors: ['h3c'] },
+                            { title: '关闭接口', vendor: '锐捷', code: 'interface GigabitEthernet 0/1\nshutdown', level: 'hcia', vendors: ['ruijie'] },
+                            { title: '开启接口', vendor: '锐捷', code: 'interface GigabitEthernet 0/1\nno shutdown', level: 'hcia', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'Eth-Trunk 链路聚合',
+                        commands: [
+                            { title: '创建 Eth-Trunk', vendor: '华为', code: 'interface Eth-Trunk 1\nmode lacp-static', level: 'hcip', vendors: ['huawei'] },
+                            { title: '创建聚合组', vendor: '华三', code: 'interface Bridge-Aggregation 1\nlink-aggregation mode dynamic', level: 'hcip', vendors: ['h3c'] },
+                            { title: '创建端口组', vendor: '锐捷', code: 'interface aggregateport 1\nswitchport mode trunk', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '加入成员接口', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\neth-trunk 1', level: 'hcip', vendors: ['huawei'] },
+                            { title: '加入成员接口', vendor: '华三', code: 'interface GigabitEthernet 1/0/1\nport link-aggregation group 1', level: 'hcip', vendors: ['h3c'] },
+                            { title: '加入成员接口', vendor: '锐捷', code: 'interface GigabitEthernet 0/1\nport-group 1', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '查看聚合', vendor: '华为', code: 'display eth-trunk', level: 'hcip', vendors: ['huawei'] },
+                            { title: '查看聚合', vendor: '华三', code: 'display link-aggregation verbose', level: 'hcip', vendors: ['h3c'] },
+                            { title: '查看聚合', vendor: '锐捷', code: 'show aggregateport summary', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: '端口隔离',
+                        commands: [
+                            { title: '配置端口隔离', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\nport-isolate enable', level: 'hcip', vendors: ['huawei'] },
+                            { title: '配置端口隔离', vendor: '华三', code: 'interface GigabitEthernet 1/0/1\nport-isolate enable', level: 'hcip', vendors: ['h3c'] },
+                            { title: '查看隔离组', vendor: '华为', code: 'display port-isolate group', level: 'hcip', vendors: ['huawei'] }
+                        ]
+                    },
+                    {
+                        title: '接口描述',
+                        commands: [
+                            { title: '配置描述', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\ndescription To-Core-Switch', level: 'hcia', vendors: ['huawei'] },
+                            { title: '配置描述', vendor: '华三', code: 'interface GigabitEthernet 1/0/1\ndescription To-Core-Switch', level: 'hcia', vendors: ['h3c'] },
+                            { title: '配置描述', vendor: '锐捷', code: 'interface GigabitEthernet 0/1\ndescription To-Core-Switch', level: 'hcia', vendors: ['ruijie'] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'vlan',
+                category: '🌐 VLAN 配置 (HCIA/HCIP)',
+                icon: '🌐',
+                filter: 'vlan',
+                groups: [
+                    {
+                        title: 'VLAN 基础配置',
+                        commands: [
+                            { title: '创建 VLAN', vendor: '华为', code: 'vlan 10\nname Sales', level: 'hcia', vendors: ['huawei'] },
+                            { title: '批量创建 VLAN', vendor: '华为', code: 'vlan batch 10 20 30', level: 'hcia', vendors: ['huawei'] },
+                            { title: '创建 VLAN', vendor: '华三', code: 'vlan 10\nname Sales', level: 'hcia', vendors: ['h3c'] },
+                            { title: '批量创建 VLAN', vendor: '华三', code: 'vlan batch 10 to 30', level: 'hcia', vendors: ['h3c'] },
+                            { title: '创建 VLAN', vendor: '锐捷', code: 'vlan 10\nname Sales', level: 'hcia', vendors: ['ruijie'] },
+                            { title: '查看 VLAN', vendor: '华为', code: 'display vlan', level: 'hcia', vendors: ['huawei'] },
+                            { title: '查看 VLAN', vendor: '华三', code: 'display vlan', level: 'hcia', vendors: ['h3c'] },
+                            { title: '查看 VLAN', vendor: '锐捷', code: 'show vlan', level: 'hcia', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'Access/Trunk 接口',
+                        commands: [
+                            { title: 'Access 接口', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\nport link-type access\nport default vlan 10', level: 'hcia', vendors: ['huawei'] },
+                            { title: 'Access 接口', vendor: '华三', code: 'interface GigabitEthernet 1/0/1\nport link-type access\nport access vlan 10', level: 'hcia', vendors: ['h3c'] },
+                            { title: 'Access 接口', vendor: '锐捷', code: 'interface GigabitEthernet 0/1\nswitchport mode access\nswitchport access vlan 10', level: 'hcia', vendors: ['ruijie'] },
+                            { title: 'Trunk 接口', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\nport link-type trunk\nport trunk allow-pass vlan 10 20', level: 'hcia', vendors: ['huawei'] },
+                            { title: 'Trunk 接口', vendor: '华三', code: 'interface GigabitEthernet 1/0/1\nport link-type trunk\nport trunk permit vlan 10 20', level: 'hcia', vendors: ['h3c'] },
+                            { title: 'Trunk 接口', vendor: '锐捷', code: 'interface GigabitEthernet 0/1\nswitchport mode trunk\nswitchport trunk allowed vlan 10,20', level: 'hcia', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'Hybrid 接口',
+                        commands: [
+                            { title: 'Hybrid 配置', vendor: '华为', code: 'port link-type hybrid\nport hybrid tagged vlan 10\nport hybrid untagged vlan 20', level: 'hcip', vendors: ['huawei'] },
+                            { title: 'Hybrid 配置', vendor: '华三', code: 'port link-type hybrid\nport hybrid vlan 10 tagged\nport hybrid vlan 20 untagged', level: 'hcip', vendors: ['h3c'] }
+                        ]
+                    },
+                    {
+                        title: 'Mux VLAN',
+                        commands: [
+                            { title: '配置 Mux VLAN', vendor: '华为', code: 'vlan 10\nmux-vlan\nsubordinate group 11\nsubordinate separate 12', level: 'hcip', vendors: ['huawei'] },
+                            { title: '启用 Mux VLAN', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\nport link-type access\nport default vlan 11\nport mux-vlan enable', level: 'hcip', vendors: ['huawei'] }
+                        ]
+                    },
+                    {
+                        title: 'Voice VLAN',
+                        commands: [
+                            { title: '配置 Voice VLAN', vendor: '华为', code: 'vlan 100\nvoice-vlan enable', level: 'hcip', vendors: ['huawei'] },
+                            { title: '配置 Voice VLAN', vendor: '华三', code: 'voice vlan 100', level: 'hcip', vendors: ['h3c'] },
+                            { title: '接口启用', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\nvoice-vlan 100 enable', level: 'hcip', vendors: ['huawei'] }
+                        ]
+                    },
+                    {
+                        title: 'Super VLAN',
+                        commands: [
+                            { title: '配置 Super VLAN', vendor: '华为', code: 'vlan 10\nsupervlan\nsubvlan 11 12 13', level: 'hcip', vendors: ['huawei'] },
+                            { title: '配置 Super VLAN', vendor: '华三', code: 'vlan 10\nsupervlan\nsubvlan 11-13', level: 'hcip', vendors: ['h3c'] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'stp',
+                category: '🔄 STP/RSTP/MSTP (HCIP)',
+                icon: '🔄',
+                filter: 'stp',
+                groups: [
+                    {
+                        title: 'STP 基础配置',
+                        commands: [
+                            { title: '启用 STP', vendor: '华为', code: 'stp enable\nstp mode stp', level: 'hcip', vendors: ['huawei'] },
+                            { title: '启用 STP', vendor: '华三', code: 'stp enable\nstp mode stp', level: 'hcip', vendors: ['h3c'] },
+                            { title: '启用 STP', vendor: '锐捷', code: 'spanning-tree', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '配置优先级', vendor: '华为', code: 'stp priority 4096', level: 'hcip', vendors: ['huawei'] },
+                            { title: '配置优先级', vendor: '华三', code: 'stp priority 4096', level: 'hcip', vendors: ['h3c'] },
+                            { title: '查看 STP', vendor: '华为', code: 'display stp', level: 'hcip', vendors: ['huawei'] },
+                            { title: '查看 STP', vendor: '华三', code: 'display stp', level: 'hcip', vendors: ['h3c'] },
+                            { title: '查看 STP', vendor: '锐捷', code: 'show spanning-tree', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'RSTP 快速收敛',
+                        commands: [
+                            { title: '启用 RSTP', vendor: '华为', code: 'stp mode rstp', level: 'hcip', vendors: ['huawei'] },
+                            { title: '启用 RSTP', vendor: '华三', code: 'stp mode rstp', level: 'hcip', vendors: ['h3c'] },
+                            { title: '启用 RSTP', vendor: '锐捷', code: 'spanning-tree mode rstp', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '边缘端口', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\nstp edged-port enable', level: 'hcip', vendors: ['huawei'] },
+                            { title: '边缘端口', vendor: '华三', code: 'interface GigabitEthernet 1/0/1\nstp edged-port enable', level: 'hcip', vendors: ['h3c'] },
+                            { title: 'BPDU 保护', vendor: '华为', code: 'stp bpdu-protection', level: 'hcip', vendors: ['huawei'] },
+                            { title: 'BPDU 保护', vendor: '华三', code: 'stp bpdu-protection', level: 'hcip', vendors: ['h3c'] }
+                        ]
+                    },
+                    {
+                        title: 'MSTP 多实例',
+                        commands: [
+                            { title: '配置 MST 域', vendor: '华为', code: 'stp region-configuration\nregion-name RG1\nrevision-level 1\ninstance 1 vlan 10 20\ninstance 2 vlan 30 40\nactive region-configuration', level: 'hcip', vendors: ['huawei'] },
+                            { title: '配置 MST 域', vendor: '华三', code: 'stp region-configuration\nregion-name RG1\nrevision-level 1\ninstance 1 vlan 10 20\nactive region-configuration', level: 'hcip', vendors: ['h3c'] },
+                            { title: '配置 MST 域', vendor: '锐捷', code: 'spanning-tree mst configuration\nname RG1\nrevision 1\ninstance 1 vlan 10,20', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '配置实例优先级', vendor: '华为', code: 'stp instance 1 priority 4096', level: 'hcip', vendors: ['huawei'] },
+                            { title: '查看 MSTP', vendor: '华为', code: 'display stp region-configuration\ndisplay stp instance 1', level: 'hcip', vendors: ['huawei'] },
+                            { title: '查看 MSTP', vendor: '华三', code: 'display stp region-configuration', level: 'hcip', vendors: ['h3c'] },
+                            { title: '查看 MSTP', vendor: '锐捷', code: 'show spanning-tree mst configuration', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'STP 保护功能',
+                        commands: [
+                            { title: '根保护', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\nstp root-protection', level: 'hcip', vendors: ['huawei'] },
+                            { title: '根保护', vendor: '华三', code: 'interface GigabitEthernet 1/0/1\nstp root-protection', level: 'hcip', vendors: ['h3c'] },
+                            { title: '环路保护', vendor: '华为', code: 'stp loop-protection', level: 'hcip', vendors: ['huawei'] },
+                            { title: 'TC 保护', vendor: '华为', code: 'stp tc-protection enable', level: 'hcip', vendors: ['huawei'] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'ospf',
+                category: '🛣️ OSPF 路由协议 (HCIP)',
+                icon: '🛣️',
+                filter: 'ospf',
+                groups: [
+                    {
+                        title: 'OSPF 基础配置',
+                        commands: [
+                            { title: '启用 OSPF', vendor: '华为', code: 'ospf 1 router-id 1.1.1.1\narea 0\nnetwork 192.168.1.0 0.0.0.255', level: 'hcip', vendors: ['huawei'] },
+                            { title: '启用 OSPF', vendor: '华三', code: 'ospf 1 router-id 1.1.1.1\narea 0\nnetwork 192.168.1.0 0.0.0.255', level: 'hcip', vendors: ['h3c'] },
+                            { title: '启用 OSPF', vendor: '锐捷', code: 'router ospf 1\nrouter-id 1.1.1.1\nnetwork 192.168.1.0 0.0.0.255 area 0', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '查看 OSPF 邻居', vendor: '华为', code: 'display ospf peer', level: 'hcip', vendors: ['huawei'] },
+                            { title: '查看 OSPF 邻居', vendor: '华三', code: 'display ospf peer', level: 'hcip', vendors: ['h3c'] },
+                            { title: '查看 OSPF 邻居', vendor: '锐捷', code: 'show ip ospf neighbor', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '查看 OSPF 路由', vendor: '华为', code: 'display ospf routing', level: 'hcip', vendors: ['huawei'] },
+                            { title: '查看 OSPF 路由', vendor: '锐捷', code: 'show ip ospf route', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'OSPF 特殊区域',
+                        commands: [
+                            { title: 'Stub 区域', vendor: '华为', code: 'area 1\nstub', level: 'hcip', vendors: ['huawei'] },
+                            { title: 'Stub 区域', vendor: '华三', code: 'area 1\nstub', level: 'hcip', vendors: ['h3c'] },
+                            { title: 'Stub 区域', vendor: '锐捷', code: 'area 1 stub', level: 'hcip', vendors: ['ruijie'] },
+                            { title: 'Totally Stub', vendor: '华为', code: 'area 1\nstub no-summary', level: 'hcip', vendors: ['huawei'] },
+                            { title: 'Totally Stub', vendor: '华三', code: 'area 1\nstub no-summary', level: 'hcip', vendors: ['h3c'] },
+                            { title: 'NSSA 区域', vendor: '华为', code: 'area 1\nnssa', level: 'hcip', vendors: ['huawei'] },
+                            { title: 'NSSA 区域', vendor: '锐捷', code: 'area 1 nssa', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'OSPF 认证',
+                        commands: [
+                            { title: '区域认证', vendor: '华为', code: 'area 0\nauthentication-mode md5 1 cipher Huawei123', level: 'hcip', vendors: ['huawei'] },
+                            { title: '区域认证', vendor: '华三', code: 'area 0\nauthentication-mode md5 1 cipher Huawei123', level: 'hcip', vendors: ['h3c'] },
+                            { title: '接口认证', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\nospf authentication-mode md5 1 cipher Huawei123', level: 'hcip', vendors: ['huawei'] },
+                            { title: '接口认证', vendor: '锐捷', code: 'interface GigabitEthernet 0/1\nip ospf authentication message-digest\nip ospf message-digest-key 1 md5 Cisco123', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'OSPF 优化',
+                        commands: [
+                            { title: '修改 Cost', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\nospf cost 100', level: 'hcip', vendors: ['huawei'] },
+                            { title: '修改 Cost', vendor: '华三', code: 'interface GigabitEthernet 1/0/1\nospf cost 100', level: 'hcip', vendors: ['h3c'] },
+                            { title: '修改 Cost', vendor: '锐捷', code: 'interface GigabitEthernet 0/1\nip ospf cost 100', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '修改优先级', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\nospf dr-priority 100', level: 'hcip', vendors: ['huawei'] },
+                            { title: '被动接口', vendor: '华为', code: 'ospf 1\nsilent-interface GigabitEthernet 0/0/1', level: 'hcip', vendors: ['huawei'] },
+                            { title: '被动接口', vendor: '锐捷', code: 'router ospf 1\npassive-interface GigabitEthernet 0/1', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'OSPF 故障排查',
+                        commands: [
+                            { title: '查看邻居详细', vendor: '华为', code: 'display ospf peer verbose', level: 'hcip', vendors: ['huawei'] },
+                            { title: '查看 LSDB', vendor: '华为', code: 'display ospf lsdb', level: 'hcip', vendors: ['huawei'] },
+                            { title: '查看 LSDB', vendor: '华三', code: 'display ospf lsdb', level: 'hcip', vendors: ['h3c'] },
+                            { title: '查看 LSDB', vendor: '锐捷', code: 'show ip ospf database', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '调试 OSPF', vendor: '华为', code: 'debugging ospf event\nterminal monitor\nterminal debugging', level: 'hcip', vendors: ['huawei'] },
+                            { title: '调试 OSPF', vendor: '锐捷', code: 'debug ip ospf events\nterminal monitor', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'bgp',
+                category: '🌐 BGP 路由协议 (HCIE)',
+                icon: '🌐',
+                filter: 'bgp',
+                groups: [
+                    {
+                        title: 'BGP 基础配置',
+                        commands: [
+                            { title: '启用 BGP', vendor: '华为', code: 'bgp 65001\nrouter-id 1.1.1.1', level: 'hcie', vendors: ['huawei'] },
+                            { title: '启用 BGP', vendor: '华三', code: 'bgp 65001\nrouter-id 1.1.1.1', level: 'hcie', vendors: ['h3c'] },
+                            { title: '启用 BGP', vendor: '锐捷', code: 'router bgp 65001\nbgp router-id 1.1.1.1', level: 'hcie', vendors: ['ruijie'] },
+                            { title: 'EBGP 邻居', vendor: '华为', code: 'peer 10.1.1.2 as-number 65002', level: 'hcie', vendors: ['huawei'] },
+                            { title: 'EBGP 邻居', vendor: '华三', code: 'peer 10.1.1.2 as-number 65002', level: 'hcie', vendors: ['h3c'] },
+                            { title: 'EBGP 邻居', vendor: '锐捷', code: 'neighbor 10.1.1.2 remote-as 65002', level: 'hcie', vendors: ['ruijie'] },
+                            { title: 'IBGP 邻居', vendor: '华为', code: 'peer 2.2.2.2 as-number 65001\npeer 2.2.2.2 connect-interface LoopBack0', level: 'hcie', vendors: ['huawei'] },
+                            { title: 'IBGP 邻居', vendor: '锐捷', code: 'neighbor 2.2.2.2 remote-as 65001\nneighbor 2.2.2.2 update-source loopback 0', level: 'hcie', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'BGP 路由引入',
+                        commands: [
+                            { title: '引入直连', vendor: '华为', code: 'import-route direct', level: 'hcie', vendors: ['huawei'] },
+                            { title: '引入直连', vendor: '华三', code: 'import-route direct', level: 'hcie', vendors: ['h3c'] },
+                            { title: '引入直连', vendor: '锐捷', code: 'redistribute connected', level: 'hcie', vendors: ['ruijie'] },
+                            { title: '引入静态', vendor: '华为', code: 'import-route static', level: 'hcie', vendors: ['huawei'] },
+                            { title: '引入静态', vendor: '锐捷', code: 'redistribute static', level: 'hcie', vendors: ['ruijie'] },
+                            { title: '引入 OSPF', vendor: '华为', code: 'import-route ospf 1', level: 'hcie', vendors: ['huawei'] },
+                            { title: '引入 OSPF', vendor: '锐捷', code: 'redistribute ospf 1', level: 'hcie', vendors: ['ruijie'] },
+                            { title: 'Network 宣告', vendor: '华为', code: 'network 192.168.1.0 255.255.255.0', level: 'hcie', vendors: ['huawei'] },
+                            { title: 'Network 宣告', vendor: '锐捷', code: 'network 192.168.1.0 mask 255.255.255.0', level: 'hcie', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'BGP 选路属性',
+                        commands: [
+                            { title: '修改 Local_Pref', vendor: '华为', code: 'route-policy LP permit node 10\napply local-preference 200\npeer 2.2.2.2 route-policy LP import', level: 'hcie', vendors: ['huawei'] },
+                            { title: '修改 Local_Pref', vendor: '华三', code: 'route-policy LP permit node 10\napply localpref 200\npeer 2.2.2.2 route-policy LP import', level: 'hcie', vendors: ['h3c'] },
+                            { title: '修改 MED', vendor: '华为', code: 'route-policy MED permit node 10\napply cost 100\npeer 10.1.1.2 route-policy MED export', level: 'hcie', vendors: ['huawei'] },
+                            { title: '修改 MED', vendor: '锐捷', code: 'route-map MED permit 10\nset metric 100\nneighbor 10.1.1.2 route-map MED out', level: 'hcie', vendors: ['ruijie'] },
+                            { title: 'AS_Path 过滤', vendor: '华为', code: 'ip as-path-filter 1 permit ^65001$\npeer 10.1.1.2 as-path-filter 1 import', level: 'hcie', vendors: ['huawei'] },
+                            { title: 'AS_Path 过滤', vendor: '锐捷', code: 'ip as-path access-list 1 permit ^65001$\nneighbor 10.1.1.2 filter-list 1 in', level: 'hcie', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'BGP 路由反射器',
+                        commands: [
+                            { title: '配置 RR', vendor: '华为', code: 'peer 3.3.3.3 reflect-client', level: 'hcie', vendors: ['huawei'] },
+                            { title: '配置 RR', vendor: '华三', code: 'peer 3.3.3.3 reflect-client', level: 'hcie', vendors: ['h3c'] },
+                            { title: '配置 RR', vendor: '锐捷', code: 'neighbor 3.3.3.3 route-reflector-client', level: 'hcie', vendors: ['ruijie'] },
+                            { title: '查看 RR', vendor: '华为', code: 'display bgp routing-table peer 3.3.3.3 advertised-routes', level: 'hcie', vendors: ['huawei'] }
+                        ]
+                    },
+                    {
+                        title: 'BGP 联盟',
+                        commands: [
+                            { title: '配置联盟', vendor: '华为', code: 'confederation id 65000\nconfederation peer-as 65002', level: 'hcie', vendors: ['huawei'] },
+                            { title: '配置联盟', vendor: '华三', code: 'confederation id 65000\nconfederation peer-as 65002', level: 'hcie', vendors: ['h3c'] },
+                            { title: '配置联盟', vendor: '锐捷', code: 'bgp confederation identifier 65000\nbgp confederation peers 65002', level: 'hcie', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'BGP 故障排查',
+                        commands: [
+                            { title: '查看 BGP 表', vendor: '华为', code: 'display bgp routing-table', level: 'hcie', vendors: ['huawei'] },
+                            { title: '查看 BGP 表', vendor: '华三', code: 'display bgp routing-table', level: 'hcie', vendors: ['h3c'] },
+                            { title: '查看 BGP 表', vendor: '锐捷', code: 'show ip bgp', level: 'hcie', vendors: ['ruijie'] },
+                            { title: '查看 BGP 邻居', vendor: '华为', code: 'display bgp peer', level: 'hcie', vendors: ['huawei'] },
+                            { title: '查看 BGP 邻居', vendor: '华三', code: 'display bgp peer', level: 'hcie', vendors: ['h3c'] },
+                            { title: '查看 BGP 邻居', vendor: '锐捷', code: 'show ip bgp summary', level: 'hcie', vendors: ['ruijie'] },
+                            { title: '调试 BGP', vendor: '华为', code: 'debugging bgp all', level: 'hcie', vendors: ['huawei'] },
+                            { title: '调试 BGP', vendor: '锐捷', code: 'debug ip bgp', level: 'hcie', vendors: ['ruijie'] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'security',
+                category: '🔒 安全配置 (HCIP/HCIE)',
+                icon: '🔒',
+                filter: 'security',
+                groups: [
+                    {
+                        title: 'ACL 访问控制',
+                        commands: [
+                            { title: '基本 ACL', vendor: '华为', code: 'acl number 2000\nrule 5 permit source 192.168.1.0 0.0.0.255\nrule 10 deny', level: 'hcia', vendors: ['huawei'] },
+                            { title: '基本 ACL', vendor: '华三', code: 'acl number 2000\nrule 5 permit source 192.168.1.0 0.0.0.255', level: 'hcia', vendors: ['h3c'] },
+                            { title: '基本 ACL', vendor: '锐捷', code: 'access-list 1 permit 192.168.1.0 0.0.0.255', level: 'hcia', vendors: ['ruijie'] },
+                            { title: '高级 ACL', vendor: '华为', code: 'acl number 3000\nrule 5 permit tcp source 192.168.1.0 0.0.0.255 destination 10.0.0.1 0 destination-port eq 80', level: 'hcip', vendors: ['huawei'] },
+                            { title: '高级 ACL', vendor: '华三', code: 'acl number 3000\nrule 5 permit tcp source 192.168.1.0 0.0.0.255 destination 10.0.0.1 0 destination-port eq 80', level: 'hcip', vendors: ['h3c'] },
+                            { title: '扩展 ACL', vendor: '锐捷', code: 'access-list 100 permit tcp 192.168.1.0 0.0.0.255 host 10.0.0.1 eq 80', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '二层 ACL', vendor: '华为', code: 'acl number 4000\nrule 5 permit 802.1q 10', level: 'hcip', vendors: ['huawei'] }
+                        ]
+                    },
+                    {
+                        title: '应用 ACL',
+                        commands: [
+                            { title: '应用到接口', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\ntraffic-filter inbound acl 3000', level: 'hcip', vendors: ['huawei'] },
+                            { title: '应用到接口', vendor: '华三', code: 'interface GigabitEthernet 1/0/1\npacket-filter 3000 inbound', level: 'hcip', vendors: ['h3c'] },
+                            { title: '应用到接口', vendor: '锐捷', code: 'interface GigabitEthernet 0/1\nip access-group 100 in', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'NAT 配置',
+                        commands: [
+                            { title: 'Easy IP', vendor: '华为', code: 'acl 2000\ninterface GigabitEthernet 0/0/1\nnat outbound 2000', level: 'hcip', vendors: ['huawei'] },
+                            { title: 'Easy IP', vendor: '华三', code: 'acl basic 2000\ninterface GigabitEthernet 1/0/1\nnat outbound 2000', level: 'hcip', vendors: ['h3c'] },
+                            { title: 'NAT Server', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\nnat server protocol tcp global 202.100.1.10 80 inside 192.168.1.100 80', level: 'hcip', vendors: ['huawei'] },
+                            { title: 'NAT Server', vendor: '华三', code: 'interface GigabitEthernet 1/0/1\nnat server protocol tcp global 202.100.1.10 80 inside 192.168.1.100 80', level: 'hcip', vendors: ['h3c'] },
+                            { title: '静态 NAT', vendor: '锐捷', code: 'ip nat inside source static 192.168.1.100 202.100.1.10', level: 'hcip', vendors: ['ruijie'] },
+                            { title: 'NAT 地址池', vendor: '华为', code: 'nat address-group 1 202.100.1.10 202.100.1.20\nnat outbound 2000 address-group 1', level: 'hcip', vendors: ['huawei'] },
+                            { title: 'NAT 池', vendor: '锐捷', code: 'ip nat pool NAT-POOL 202.100.1.10 202.100.1.20 netmask 255.255.255.0\nip nat inside source list 1 pool NAT-POOL overload', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'AAA 认证',
+                        commands: [
+                            { title: '本地用户', vendor: '华为', code: 'aaa\nlocal-user admin password cipher Huawei123\nlocal-user admin privilege level 15\nlocal-user admin service-type ssh telnet', level: 'hcip', vendors: ['huawei'] },
+                            { title: '本地用户', vendor: '华三', code: 'local-user admin\nclass manage\npassword cipher Huawei123\nauthorization-attribute user-role network-admin\nservice-type telnet ssh', level: 'hcip', vendors: ['h3c'] },
+                            { title: '本地用户', vendor: '锐捷', code: 'username admin password Cisco123\nusername admin privilege 15', level: 'hcip', vendors: ['ruijie'] },
+                            { title: 'VTY 配置', vendor: '华为', code: 'user-interface vty 0 4\nauthentication-mode aaa\nprotocol inbound ssh', level: 'hcip', vendors: ['huawei'] },
+                            { title: 'VTY 配置', vendor: '华三', code: 'user-interface vty 0 4\nauthentication-mode scheme\nprotocol inbound ssh', level: 'hcip', vendors: ['h3c'] },
+                            { title: 'VTY 配置', vendor: '锐捷', code: 'line vty 0 4\nlogin local\ntransport input ssh', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: '802.1X 认证',
+                        commands: [
+                            { title: '启用 802.1X', vendor: '华为', code: 'dot1x enable\ndot1x authentication-method eap', level: 'hcip', vendors: ['huawei'] },
+                            { title: '启用 802.1X', vendor: '华三', code: 'dot1x', level: 'hcip', vendors: ['h3c'] },
+                            { title: '接口启用', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\ndot1x enable', level: 'hcip', vendors: ['huawei'] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'inspect',
+                category: '📋 巡检命令 (HCIA/HCIP)',
+                icon: '📋',
+                filter: 'inspect',
+                groups: [
+                    {
+                        title: '设备健康检查',
+                        commands: [
+                            { title: 'CPU 使用率', vendor: '华为', code: 'display cpu-usage', level: 'hcia', vendors: ['huawei'] },
+                            { title: 'CPU 使用率', vendor: '华三', code: 'display cpu', level: 'hcia', vendors: ['h3c'] },
+                            { title: 'CPU 使用率', vendor: '锐捷', code: 'show processes cpu', level: 'hcia', vendors: ['ruijie'] },
+                            { title: '内存使用率', vendor: '华为', code: 'display memory-usage', level: 'hcia', vendors: ['huawei'] },
+                            { title: '内存使用率', vendor: '华三', code: 'display memory', level: 'hcia', vendors: ['h3c'] },
+                            { title: '内存使用率', vendor: '锐捷', code: 'show memory', level: 'hcia', vendors: ['ruijie'] },
+                            { title: '设备温度', vendor: '华为', code: 'display environment', level: 'hcia', vendors: ['huawei'] },
+                            { title: '设备温度', vendor: '华三', code: 'display environment', level: 'hcia', vendors: ['h3c'] },
+                            { title: '风扇状态', vendor: '华为', code: 'display fan', level: 'hcia', vendors: ['huawei'] },
+                            { title: '电源状态', vendor: '华为', code: 'display power', level: 'hcia', vendors: ['huawei'] }
+                        ]
+                    },
+                    {
+                        title: '日志检查',
+                        commands: [
+                            { title: '查看日志', vendor: '华为', code: 'display logbuffer', level: 'hcia', vendors: ['huawei'] },
+                            { title: '查看日志', vendor: '华三', code: 'display logbuffer', level: 'hcia', vendors: ['h3c'] },
+                            { title: '查看日志', vendor: '锐捷', code: 'show log', level: 'hcia', vendors: ['ruijie'] },
+                            { title: '查看告警', vendor: '华为', code: 'display alarm active', level: 'hcia', vendors: ['huawei'] },
+                            { title: '过滤错误日志', vendor: '华为', code: 'display logbuffer | include Error', level: 'hcip', vendors: ['huawei'] },
+                            { title: '过滤错误日志', vendor: '华三', code: 'display logbuffer | include Error', level: 'hcip', vendors: ['h3c'] }
+                        ]
+                    },
+                    {
+                        title: '接口巡检',
+                        commands: [
+                            { title: '接口错误包', vendor: '华为', code: 'display interface | include error|CRC|drop', level: 'hcip', vendors: ['huawei'] },
+                            { title: '接口错误包', vendor: '华三', code: 'display interface | include error|CRC', level: 'hcip', vendors: ['h3c'] },
+                            { title: '接口流量', vendor: '华为', code: 'display interface | include rate', level: 'hcia', vendors: ['huawei'] },
+                            { title: '接口流量', vendor: '锐捷', code: 'show interfaces | include rate', level: 'hcia', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: '路由巡检',
+                        commands: [
+                            { title: '路由表', vendor: '华为', code: 'display ip routing-table', level: 'hcia', vendors: ['huawei'] },
+                            { title: '路由表', vendor: '华三', code: 'display ip routing-table', level: 'hcia', vendors: ['h3c'] },
+                            { title: '路由表', vendor: '锐捷', code: 'show ip route', level: 'hcia', vendors: ['ruijie'] },
+                            { title: '路由统计', vendor: '华为', code: 'display ip routing-table statistics', level: 'hcip', vendors: ['huawei'] }
+                        ]
+                    },
+                    {
+                        title: 'ARP/MAC 巡检',
+                        commands: [
+                            { title: '查看 ARP', vendor: '华为', code: 'display arp', level: 'hcia', vendors: ['huawei'] },
+                            { title: '查看 ARP', vendor: '华三', code: 'display arp', level: 'hcia', vendors: ['h3c'] },
+                            { title: '查看 ARP', vendor: '锐捷', code: 'show arp', level: 'hcia', vendors: ['ruijie'] },
+                            { title: '查看 MAC', vendor: '华为', code: 'display mac-address', level: 'hcia', vendors: ['huawei'] },
+                            { title: '查看 MAC', vendor: '华三', code: 'display mac-address', level: 'hcia', vendors: ['h3c'] },
+                            { title: '查看 MAC', vendor: '锐捷', code: 'show mac-address-table', level: 'hcia', vendors: ['ruijie'] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'traffic',
+                category: '📊 流量测试与监控 (HCIP)',
+                icon: '📊',
+                filter: 'traffic',
+                groups: [
+                    {
+                        title: '连通性测试',
+                        commands: [
+                            { title: 'Ping 测试', vendor: '华为', code: 'ping 192.168.1.1\nping -c 100 -s 1500 192.168.1.1', level: 'hcia', vendors: ['huawei'] },
+                            { title: 'Ping 测试', vendor: '华三', code: 'ping 192.168.1.1', level: 'hcia', vendors: ['h3c'] },
+                            { title: 'Ping 测试', vendor: '锐捷', code: 'ping 192.168.1.1', level: 'hcia', vendors: ['ruijie'] },
+                            { title: 'Tracert', vendor: '华为', code: 'tracert 192.168.1.1', level: 'hcia', vendors: ['huawei'] },
+                            { title: 'Tracert', vendor: '华三', code: 'tracert 192.168.1.1', level: 'hcia', vendors: ['h3c'] },
+                            { title: 'Traceroute', vendor: '锐捷', code: 'traceroute 192.168.1.1', level: 'hcia', vendors: ['ruijie'] },
+                            { title: '扩展 Ping', vendor: '华为', code: 'ping\n-t 192.168.1.1\n-c 100\n-s 1500', level: 'hcip', vendors: ['huawei'] },
+                            { title: '扩展 Ping', vendor: '锐捷', code: 'ping\nProtocol [ip]:\nTarget IP address: 192.168.1.1\nRepeat count: 100', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: '流量统计',
+                        commands: [
+                            { title: '接口流量', vendor: '华为', code: 'display interface GigabitEthernet 0/0/1\n# 查看 input/output rate', level: 'hcip', vendors: ['huawei'] },
+                            { title: '接口流量', vendor: '华三', code: 'display interface GigabitEthernet 1/0/1', level: 'hcip', vendors: ['h3c'] },
+                            { title: '接口流量', vendor: '锐捷', code: 'show interfaces GigabitEthernet 0/1', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '流量统计', vendor: '华为', code: 'display traffic statistics interface GigabitEthernet 0/0/1', level: 'hcip', vendors: ['huawei'] }
+                        ]
+                    },
+                    {
+                        title: '端口镜像',
+                        commands: [
+                            { title: '本地镜像', vendor: '华为', code: 'observe-server interface GigabitEthernet 0/0/24\nmirroring-group 1 local\nmirroring-port GigabitEthernet 0/0/1 both\nmonitor-port GigabitEthernet 0/0/24', level: 'hcip', vendors: ['huawei'] },
+                            { title: '本地镜像', vendor: '华三', code: 'mirroring-group 1 local\nmirroring-port GigabitEthernet 1/0/1 both\nmonitor-port GigabitEthernet 1/0/24', level: 'hcip', vendors: ['h3c'] },
+                            { title: '端口镜像', vendor: '锐捷', code: 'monitor session 1 source interface GigabitEthernet 0/1 both\nmonitor session 1 destination interface GigabitEthernet 0/24', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'NetStream/NetFlow',
+                        commands: [
+                            { title: '启用 NetStream', vendor: '华为', code: 'ip netstream export host 192.168.1.100 9996\nip netstream export enable', level: 'hcip', vendors: ['huawei'] },
+                            { title: '接口启用', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\nip netstream inbound\nip netstream outbound', level: 'hcip', vendors: ['huawei'] },
+                            { title: '查看统计', vendor: '华为', code: 'display ip netstream cache', level: 'hcip', vendors: ['huawei'] },
+                            { title: '启用 NetFlow', vendor: '锐捷', code: 'ip flow-export destination 192.168.1.100 9996\nip flow-export version 9', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '接口启用', vendor: '锐捷', code: 'interface GigabitEthernet 0/1\nip flow ingress\nip flow egress', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'DLDP 链路检测',
+                        commands: [
+                            { title: '启用 DLDP', vendor: '华为', code: 'dldp enable\ninterface GigabitEthernet 0/0/1\ndldp enable', level: 'hcip', vendors: ['huawei'] },
+                            { title: '启用 UDLD', vendor: '锐捷', code: 'udld enable\ninterface GigabitEthernet 0/1\nudld port', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'remote',
+                category: '🔐 远程登录配置 (HCIA)',
+                icon: '🔐',
+                filter: 'remote',
+                groups: [
+                    {
+                        title: 'Telnet 配置',
+                        commands: [
+                            { title: '启用 Telnet', vendor: '华为', code: 'telnet server enable\naaa\nlocal-user admin privilege level 15\nlocal-user admin service-type telnet\nlocal-user admin password cipher Huawei123', level: 'hcia', vendors: ['huawei'] },
+                            { title: 'VTY 配置', vendor: '华为', code: 'user-interface vty 0 4\nauthentication-mode aaa\nprotocol inbound telnet', level: 'hcia', vendors: ['huawei'] },
+                            { title: '启用 Telnet', vendor: '华三', code: 'telnet server enable\nlocal-user admin\nclass manage\npassword cipher Huawei123\nauthorization-attribute user-role network-admin\nservice-type telnet', level: 'hcia', vendors: ['h3c'] },
+                            { title: 'VTY 配置', vendor: '华三', code: 'user-interface vty 0 4\nauthentication-mode scheme\nprotocol inbound telnet', level: 'hcia', vendors: ['h3c'] },
+                            { title: '启用 Telnet', vendor: '锐捷', code: 'line vty 0 4\nlogin local\ntransport input telnet', level: 'hcia', vendors: ['ruijie'] },
+                            { title: '创建用户', vendor: '锐捷', code: 'username admin password Cisco123\nusername admin privilege 15', level: 'hcia', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'SSH 配置',
+                        commands: [
+                            { title: '生成密钥', vendor: '华为', code: 'rsa local-key-pair create', level: 'hcia', vendors: ['huawei'] },
+                            { title: '启用 SSH', vendor: '华为', code: 'stelnet server enable\naaa\nlocal-user admin privilege level 15\nlocal-user admin service-type ssh\nlocal-user admin password cipher Huawei123', level: 'hcia', vendors: ['huawei'] },
+                            { title: 'VTY SSH', vendor: '华为', code: 'user-interface vty 0 4\nauthentication-mode aaa\nprotocol inbound ssh', level: 'hcia', vendors: ['huawei'] },
+                            { title: '生成密钥', vendor: '华三', code: 'public-key local create rsa', level: 'hcia', vendors: ['h3c'] },
+                            { title: '启用 SSH', vendor: '华三', code: 'ssh server enable\nlocal-user admin\nclass manage\npassword cipher Huawei123\nservice-type ssh', level: 'hcia', vendors: ['h3c'] },
+                            { title: 'VTY SSH', vendor: '华三', code: 'user-interface vty 0 4\nauthentication-mode scheme\nprotocol inbound ssh', level: 'hcia', vendors: ['h3c'] },
+                            { title: '启用 SSH', vendor: '锐捷', code: 'ip ssh version 2\nline vty 0 4\nlogin local\ntransport input ssh', level: 'hcia', vendors: ['ruijie'] },
+                            { title: '生成密钥', vendor: '锐捷', code: 'crypto key generate rsa modulus 2048', level: 'hcia', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'SSH 客户端',
+                        commands: [
+                            { title: 'SSH 登录', vendor: '华为', code: 'stelnet 192.168.1.1\nssh client first-time enable', level: 'hcia', vendors: ['huawei'] },
+                            { title: 'SSH 登录', vendor: '华三', code: 'ssh2 192.168.1.1', level: 'hcia', vendors: ['h3c'] },
+                            { title: 'SSH 登录', vendor: '锐捷', code: 'ssh 192.168.1.1', level: 'hcia', vendors: ['ruijie'] },
+                            { title: 'Telnet 登录', vendor: '通用', code: 'telnet 192.168.1.1', level: 'hcia', vendors: ['huawei','h3c','ruijie'] }
+                        ]
+                    },
+                    {
+                        title: '管理接口配置',
+                        commands: [
+                            { title: '配置管理 IP', vendor: '华为', code: 'interface Vlanif 1\nip address 192.168.1.254 255.255.255.0', level: 'hcia', vendors: ['huawei'] },
+                            { title: '配置管理 IP', vendor: '华三', code: 'interface Vlan-interface 1\nip address 192.168.1.254 255.255.255.0', level: 'hcia', vendors: ['h3c'] },
+                            { title: '配置管理 IP', vendor: '锐捷', code: 'interface Vlan 1\nip address 192.168.1.254 255.255.255.0', level: 'hcia', vendors: ['ruijie'] },
+                            { title: '配置默认路由', vendor: '华为', code: 'ip route-static 0.0.0.0 0.0.0.0 192.168.1.1', level: 'hcia', vendors: ['huawei'] },
+                            { title: '配置默认路由', vendor: '华三', code: 'ip route-static 0.0.0.0 0.0.0.0 192.168.1.1', level: 'hcia', vendors: ['h3c'] },
+                            { title: '配置默认路由', vendor: '锐捷', code: 'ip route 0.0.0.0 0.0.0.0 192.168.1.1', level: 'hcia', vendors: ['ruijie'] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'troubleshoot',
+                category: '🔧 故障排查命令 (HCIP/HCIE)',
+                icon: '🔧',
+                filter: 'troubleshoot',
+                groups: [
+                    {
+                        title: 'ARP 故障排查',
+                        commands: [
+                            { title: '查看 ARP 表', vendor: '华为', code: 'display arp\n(display arp | include 192.168.1.1)', level: 'hcip', vendors: ['huawei'] },
+                            { title: '查看 ARP 表', vendor: '华三', code: 'display arp\n(display arp | include 192.168.1.1)', level: 'hcip', vendors: ['h3c'] },
+                            { title: '查看 ARP 表', vendor: '锐捷', code: 'show arp\n(show arp | include 192.168.1.1)', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '清除 ARP 缓存', vendor: '华为', code: 'reset arp all', level: 'hcip', vendors: ['huawei'] },
+                            { title: '清除 ARP 缓存', vendor: '华三', code: 'reset arp all', level: 'hcip', vendors: ['h3c'] },
+                            { title: '清除 ARP 缓存', vendor: '锐捷', code: 'clear arp-cache', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '查看 ARP 冲突', vendor: '华为', code: 'display arp conflict', level: 'hcip', vendors: ['huawei'] },
+                            { title: '免费 ARP', vendor: '华为', code: 'arp send-request interface GigabitEthernet 0/0/1 192.168.1.1', level: 'hcip', vendors: ['huawei'] }
+                        ]
+                    },
+                    {
+                        title: 'MAC 地址排查',
+                        commands: [
+                            { title: '查看 MAC 表', vendor: '华为', code: 'display mac-address\n(display mac-address | include xxxx.xxxx.xxxx)', level: 'hcip', vendors: ['huawei'] },
+                            { title: '查看 MAC 表', vendor: '华三', code: 'display mac-address\n(display mac-address | include xxxx.xxxx.xxxx)', level: 'hcip', vendors: ['h3c'] },
+                            { title: '查看 MAC 表', vendor: '锐捷', code: 'show mac-address-table\n(show mac-address-table | include xxxx.xxxx.xxxx)', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '按 VLAN 查看', vendor: '华为', code: 'display mac-address vlan 10', level: 'hcip', vendors: ['huawei'] },
+                            { title: '按接口查看', vendor: '华为', code: 'display mac-address interface GigabitEthernet 0/0/1', level: 'hcip', vendors: ['huawei'] },
+                            { title: '清除 MAC 表', vendor: '华为', code: 'reset mac-address dynamic', level: 'hcip', vendors: ['huawei'] },
+                            { title: '清除 MAC 表', vendor: '锐捷', code: 'clear mac-address-table dynamic', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: '生成树排查',
+                        commands: [
+                            { title: '查看 STP 状态', vendor: '华为', code: 'display stp\n(display stp | include Root)', level: 'hcip', vendors: ['huawei'] },
+                            { title: '查看 STP 状态', vendor: '华三', code: 'display stp\n(display stp | include Root)', level: 'hcip', vendors: ['h3c'] },
+                            { title: '查看 STP 状态', vendor: '锐捷', code: 'show spanning-tree\n(show spanning-tree | include Root)', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '查看 STP 详细', vendor: '华为', code: 'display stp brief', level: 'hcip', vendors: ['huawei'] },
+                            { title: '查看 STP 详细', vendor: '华三', code: 'display stp brief', level: 'hcip', vendors: ['h3c'] },
+                            { title: '查看 STP 详细', vendor: '锐捷', code: 'show spanning-tree summary', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '查看 STP 计数', vendor: '华为', code: 'display stp statistics', level: 'hcip', vendors: ['huawei'] }
+                        ]
+                    },
+                    {
+                        title: '接口故障排查',
+                        commands: [
+                            { title: '查看接口错误', vendor: '华为', code: 'display interface GigabitEthernet 0/0/1\n(display interface | include error|CRC|drop|input errors)', level: 'hcip', vendors: ['huawei'] },
+                            { title: '查看接口错误', vendor: '华三', code: 'display interface GigabitEthernet 1/0/1', level: 'hcip', vendors: ['h3c'] },
+                            { title: '查看接口错误', vendor: '锐捷', code: 'show interfaces GigabitEthernet 0/1\n(show interfaces | include error|CRC)', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '清除接口计数', vendor: '华为', code: 'reset counters interface GigabitEthernet 0/0/1', level: 'hcip', vendors: ['huawei'] },
+                            { title: '清除接口计数', vendor: '华三', code: 'reset counters interface GigabitEthernet 1/0/1', level: 'hcip', vendors: ['h3c'] },
+                            { title: '清除接口计数', vendor: '锐捷', code: 'clear counters GigabitEthernet 0/1', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '查看接口光功率', vendor: '华为', code: 'display transceiver interface GigabitEthernet 0/0/1', level: 'hcip', vendors: ['huawei'] },
+                            { title: '查看光模块', vendor: '华三', code: 'display transceiver diagnosis interface GigabitEthernet 1/0/1', level: 'hcip', vendors: ['h3c'] }
+                        ]
+                    },
+                    {
+                        title: 'CDP/LLDP 邻居发现',
+                        commands: [
+                            { title: '启用 LLDP', vendor: '华为', code: 'lldp enable\ninterface GigabitEthernet 0/0/1\nlldp enable', level: 'hcip', vendors: ['huawei'] },
+                            { title: '启用 LLDP', vendor: '华三', code: 'lldp global enable\ninterface GigabitEthernet 1/0/1\nlldp enable', level: 'hcip', vendors: ['h3c'] },
+                            { title: '启用 LLDP', vendor: '锐捷', code: 'lldp run\ninterface GigabitEthernet 0/1\nlldp transmit\nlldp receive', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '查看 LLDP', vendor: '华为', code: 'display lldp neighbor-information', level: 'hcip', vendors: ['huawei'] },
+                            { title: '查看 LLDP', vendor: '华三', code: 'display lldp neighbor-information', level: 'hcip', vendors: ['h3c'] },
+                            { title: '查看 LLDP', vendor: '锐捷', code: 'show lldp neighbors', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '启用 CDP', vendor: '锐捷', code: 'cdp run\ninterface GigabitEthernet 0/1\ncdp enable', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '查看 CDP', vendor: '锐捷', code: 'show cdp neighbors\ndetail', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: '调试命令',
+                        commands: [
+                            { title: '开启调试', vendor: '华为', code: 'debugging ip packet\nterminal monitor\nterminal debugging', level: 'hcie', vendors: ['huawei'] },
+                            { title: '开启调试', vendor: '华三', code: 'debugging ip packet\nterminal monitor\nterminal debugging', level: 'hcie', vendors: ['h3c'] },
+                            { title: '开启调试', vendor: '锐捷', code: 'debug ip packet\nterminal monitor', level: 'hcie', vendors: ['ruijie'] },
+                            { title: '关闭调试', vendor: '华为', code: 'undo debugging all', level: 'hcie', vendors: ['huawei'] },
+                            { title: '关闭调试', vendor: '华三', code: 'undo debugging all', level: 'hcie', vendors: ['h3c'] },
+                            { title: '关闭调试', vendor: '锐捷', code: 'undebug all', level: 'hcie', vendors: ['ruijie'] },
+                            { title: '查看调试开关', vendor: '华为', code: 'display debugging', level: 'hcie', vendors: ['huawei'] }
+                        ]
+                    },
+                    {
+                        title: 'ICMP/Diagnose',
+                        commands: [
+                            { title: '扩展 Ping', vendor: '华为', code: 'ping\n-t 192.168.1.1\n-c 100\n-s 1500\n-m 5', level: 'hcip', vendors: ['huawei'] },
+                            { title: '扩展 Ping', vendor: '锐捷', code: 'ping\nProtocol [ip]:\nTarget IP address: 192.168.1.1\nRepeat count: 100\nDatagram size: 1500', level: 'hcip', vendors: ['ruijie'] },
+                            { title: 'Ping VPN 实例', vendor: '华为', code: 'ping -vpn-instance VPN1 192.168.1.1', level: 'hcie', vendors: ['huawei'] },
+                            { title: 'Tracert 详细', vendor: '华为', code: 'tracert -a 192.168.1.1 192.168.2.1', level: 'hcip', vendors: ['huawei'] },
+                            { title: 'Traceroute', vendor: '锐捷', code: 'traceroute 192.168.1.1', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: '进程/CPU 排查',
+                        commands: [
+                            { title: '查看进程', vendor: '华为', code: 'display process cpu\n(display process cpu | include 300)', level: 'hcie', vendors: ['huawei'] },
+                            { title: '查看进程', vendor: '华三', code: 'display process cpu', level: 'hcie', vendors: ['h3c'] },
+                            { title: '查看进程', vendor: '锐捷', code: 'show processes cpu\n(show processes cpu | include 300)', level: 'hcie', vendors: ['ruijie'] },
+                            { title: 'CPU 历史', vendor: '华为', code: 'display cpu-usage history', level: 'hcie', vendors: ['huawei'] },
+                            { title: '异常进程', vendor: '华为', code: 'display process memory-abnormal', level: 'hcie', vendors: ['huawei'] }
+                        ]
+                    },
+                    {
+                        title: '配置文件排查',
+                        commands: [
+                            { title: '对比配置', vendor: '华为', code: 'display current-configuration\n(display current-configuration | include ospf)', level: 'hcip', vendors: ['huawei'] },
+                            { title: '查看配置变更', vendor: '华为', code: 'display configuration changes', level: 'hcie', vendors: ['huawei'] },
+                            { title: '查看启动配置', vendor: '锐捷', code: 'show startup-config', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '备份配置', vendor: '华为', code: 'copy startup-config flash:/backup.cfg', level: 'hcip', vendors: ['huawei'] },
+                            { title: '恢复配置', vendor: '华为', code: 'copy flash:/backup.cfg startup-config', level: 'hcip', vendors: ['huawei'] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'advanced',
+                category: '⚡ 高级特性 (HCIE)',
+                icon: '⚡',
+                filter: 'ospf',
+                groups: [
+                    {
+                        title: 'VRRP 虚拟路由',
+                        commands: [
+                            { title: '配置 VRRP', vendor: '华为', code: 'interface Vlanif 10\nvrrp vrid 1 virtual-ip 192.168.1.254\nvrrp vrid 1 priority 120\nvrrp vrid 1 preempt-mode timer delay 20', level: 'hcip', vendors: ['huawei'] },
+                            { title: '配置 VRRP', vendor: '华三', code: 'interface Vlan-interface 10\nvrrp vrid 1 virtual-ip 192.168.1.254\nvrrp vrid 1 priority 120', level: 'hcip', vendors: ['h3c'] },
+                            { title: '配置 VRRP', vendor: '锐捷', code: 'interface Vlan 10\nvrrp 1 ip 192.168.1.254\nvrrp 1 priority 120', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '查看 VRRP', vendor: '华为', code: 'display vrrp', level: 'hcip', vendors: ['huawei'] },
+                            { title: '查看 VRRP', vendor: '华三', code: 'display vrrp', level: 'hcip', vendors: ['h3c'] },
+                            { title: '查看 VRRP', vendor: '锐捷', code: 'show vrrp', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'DHCP 配置',
+                        commands: [
+                            { title: 'DHCP 服务器', vendor: '华为', code: 'dhcp enable\nip pool vlan10\ngateway-list 192.168.10.254\nnetwork 192.168.10.0 mask 255.255.255.0\ndns-list 8.8.8.8', level: 'hcip', vendors: ['huawei'] },
+                            { title: 'DHCP 服务器', vendor: '华三', code: 'dhcp enable\nip pool vlan10\ngateway-list 192.168.10.254\nnetwork 192.168.10.0 mask 255.255.255.0', level: 'hcip', vendors: ['h3c'] },
+                            { title: 'DHCP 服务器', vendor: '锐捷', code: 'service dhcp\nip dhcp pool vlan10\nnetwork 192.168.10.0 255.255.255.0\ndefault-router 192.168.10.254\ndns-server 8.8.8.8', level: 'hcip', vendors: ['ruijie'] },
+                            { title: '接口启用', vendor: '华为', code: 'interface Vlanif 10\ndhcp select global', level: 'hcip', vendors: ['huawei'] },
+                            { title: '接口启用', vendor: '锐捷', code: 'interface Vlan 10\nip helper-address 192.168.1.100', level: 'hcip', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: '策略路由',
+                        commands: [
+                            { title: '配置 PBR', vendor: '华为', code: 'traffic classifier C1\nif-match acl 3000\ntraffic behavior B1\nredirect ip-nexthop 10.1.1.1\ntraffic policy P1\nclassifier C1 behavior B1', level: 'hcie', vendors: ['huawei'] },
+                            { title: '配置 PBR', vendor: '华三', code: 'traffic classifier C1\nif-match acl 3000\ntraffic behavior B1\nredirect next-hop 10.1.1.1\nqos policy P1\nclassifier C1 behavior B1', level: 'hcie', vendors: ['h3c'] },
+                            { title: '应用策略', vendor: '华为', code: 'interface GigabitEthernet 0/0/1\ntraffic-policy P1 inbound', level: 'hcie', vendors: ['huawei'] },
+                            { title: 'Route-Map', vendor: '锐捷', code: 'route-map PBR permit 10\nmatch ip address 100\nset ip next-hop 10.1.1.1', level: 'hcie', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'QoS 配置',
+                        commands: [
+                            { title: '流量分类', vendor: '华为', code: 'traffic classifier VOIP\nif-match dscp ef', level: 'hcie', vendors: ['huawei'] },
+                            { title: '流量行为', vendor: '华为', code: 'traffic behavior VOIP\nqueue ef bandwidth pct 30', level: 'hcie', vendors: ['huawei'] },
+                            { title: '流量策略', vendor: '华为', code: 'traffic policy QOS\nclassifier VOIP behavior VOIP', level: 'hcie', vendors: ['huawei'] },
+                            { title: 'Class-Map', vendor: '锐捷', code: 'class-map VOIP\nmatch dscp ef', level: 'hcie', vendors: ['ruijie'] },
+                            { title: 'Policy-Map', vendor: '锐捷', code: 'policy-map QOS\nclass VOIP\npriority percent 30', level: 'hcie', vendors: ['ruijie'] }
+                        ]
+                    },
+                    {
+                        title: 'IRF/iStack 堆叠',
+                        commands: [
+                            { title: '配置 iStack', vendor: '华为', code: 'stack\nstack member 1\nstack port 1/1 enable', level: 'hcie', vendors: ['huawei'] },
+                            { title: '配置 IRF', vendor: '华三', code: 'irf-port 1/1\nport group interface Ten-GigabitEthernet 1/0/51', level: 'hcie', vendors: ['h3c'] },
+                            { title: '配置 Stack', vendor: '锐捷', code: 'stack\nstack-member 1\nstack-port 1/1 enable', level: 'hcie', vendors: ['ruijie'] },
+                            { title: '查看堆叠', vendor: '华为', code: 'display stack', level: 'hcie', vendors: ['huawei'] },
+                            { title: '查看 IRF', vendor: '华三', code: 'display irf', level: 'hcie', vendors: ['h3c'] }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        const contentArea = document.getElementById('contentArea');
+        const searchInput = document.getElementById('searchInput');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const vendorTabs = document.querySelectorAll('.vendor-tab');
+        const toast = document.getElementById('toast');
+
+        let currentFilter = 'all';
+        let currentVendor = 'all';
+        let searchQuery = '';
+
+        function renderContent() {
+            contentArea.innerHTML = '';
+
+            toolboxData.forEach(category => {
+                if (currentFilter !== 'all' && category.filter !== currentFilter) {
+                    return;
+                }
+
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'category open';
+                categoryDiv.innerHTML = `
+                    <div class="category-header" onclick="toggleCategory(this)">
+                        <h2><span class="category-icon">${category.icon}</span>${category.category}</h2>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="category-content"></div>
+                `;
+
+                const contentDiv = categoryDiv.querySelector('.category-content');
+
+                category.groups.forEach(group => {
+                    if (searchQuery && !group.title.toLowerCase().includes(searchQuery.toLowerCase()) &&
+                        !group.commands.some(cmd => cmd.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                        cmd.code.toLowerCase().includes(searchQuery.toLowerCase()))) {
+                        return;
+                    }
+
+                    const groupDiv = document.createElement('div');
+                    groupDiv.className = 'command-group';
+                    groupDiv.innerHTML = `<h3>📋 ${group.title}</h3>`;
+
+                    group.commands.forEach(cmd => {
+                        if (currentVendor !== 'all' && !cmd.vendors.includes(currentVendor)) {
+                            return;
+                        }
+
+                        const levelText = cmd.level === 'hcia' ? 'HCIA' : cmd.level === 'hcip' ? 'HCIP' : 'HCIE';
+                        
+                        const cmdDiv = document.createElement('div');
+                        cmdDiv.className = 'command-item';
+                        cmdDiv.innerHTML = `
+                            <div class="command-title">
+                                ${cmd.title}
+                                <span class="level-tag ${cmd.level}">${levelText}</span>
+                            </div>
+                            <div class="code-block" onclick="copyCode(this)">
+                                <span class="vendor">${cmd.vendor}</span>
+                                <span class="cmd">${escapeHtml(cmd.code)}</span>
+                                <span class="copy-hint">📋 点击复制</span>
+                            </div>
+                        `;
+                        groupDiv.appendChild(cmdDiv);
+                    });
+
+                    if (groupDiv.children.length > 0) {
+                        contentDiv.appendChild(groupDiv);
+                    }
+                });
+
+                if (contentDiv.children.length > 0) {
+                    contentArea.appendChild(categoryDiv);
+                }
+            });
+
+            if (contentArea.children.length === 0) {
+                contentArea.innerHTML = `
+                    <div style="text-align: center; padding: 50px; color: rgba(255,255,255,0.7);">
+                        <div style="font-size: 3em; margin-bottom: 20px;">🔍</div>
+                        <div style="font-size: 1.2em;">没有找到匹配的命令</div>
+                        <div style="margin-top: 10px;">试试其他关键词或切换厂商吧~</div>
+                    </div>
+                `;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML.replace(/\n/g, '<br>');
+        }
+
+        function toggleCategory(header) {
+            const category = header.parentElement;
+            category.classList.toggle('open');
+        }
+
+        function copyCode(element) {
+            const code = element.querySelector('.cmd').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                showToast();
+            }).catch(err => {
+                const textArea = document.createElement('textarea');
+                textArea.value = code;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast();
+            });
+        }
+
+        function showToast() {
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value.trim().toLowerCase();
+            renderContent();
+        });
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.filter;
+                renderContent();
+            });
+        });
+
+        vendorTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                vendorTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentVendor = tab.dataset.vendor;
+                renderContent();
+            });
+        });
+
+        renderContent();
+    </script>
+</body>
+</html>
